@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.0 – 2026-11-29
+- Pojemność jawnie na głowę: Ty i każdy gangster macie po jednym miejscu na sprzęt. Sprzęt kupujesz do pustego miejsca, nic ponad to — nowy gangster to jedno nowe miejsce.
+- Gdy gangster odchodzi (zwolnienie lub niskie morale), zabiera swój sprzęt, więc tracisz tę pojemność. Trudniej utrzymać dużą pojemność.
+- Sklep pokazuje rozpiskę: kto co niesie i ile jest wolnych miejsc.
+- Stare zapisy są automatycznie przeliczane na nowy model.
+
 ## 1.7.1 – 2026-11-29
 - Doprecyzowano podział w sklepie: zakładka „Broń" (kurtka, gnat, kałach, amunicja) jest tylko dla Ciebie, bez limitu od gangu; zakładka „Pojemność" (torba, aktówka, Fiat) działa na osobę. Gangsterzy biją się bez broni.
 - Jaśniejsze opisy i notki w obu zakładkach oraz w instrukcji.
