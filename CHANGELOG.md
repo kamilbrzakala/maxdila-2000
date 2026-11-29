@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.1 – 2026-11-29
+- Doprecyzowano podział w sklepie: zakładka „Broń" (kurtka, gnat, kałach, amunicja) jest tylko dla Ciebie, bez limitu od gangu; zakładka „Pojemność" (torba, aktówka, Fiat) działa na osobę. Gangsterzy biją się bez broni.
+- Jaśniejsze opisy i notki w obu zakładkach oraz w instrukcji.
+
 ## 1.7.0 – 2026-11-29
 - Sklep ma teraz zakładki: „Pojemność" i „Broń".
 - Torba, aktówka i Fiat kupowane sztuka po sztuce. Każda osoba (Ty + każdy gangster) niesie jeden element, więc więcej ludzi = więcej miejsca na sprzęt. Liczy się najlepszy sprzęt każdej osoby.

@@ -176,16 +176,16 @@ const SHOP=[
  {k:'torba',n:'Torba',q:1,p:100,cat:'c',d:'+20 miejsca. Jedna na osobę (Ty + gangsterzy).'},
  {k:'aktowka',n:'Aktówka',q:1,p:400,cat:'c',d:'+50 miejsca. Jedna na osobę.'},
  {k:'fiat',n:'Fiat 126p',q:1,p:5000,cat:'c',d:'+150 miejsca, łatwiej uciec. Jeden na osobę (konwój maluchów).'},
- {k:'kurtka',n:'Kurtka',q:1,p:500,cat:'g',d:'Gruba skóra: -30% obrażeń.'},
- {k:'gnat',n:'Gnat',q:1,p:300,cat:'g',d:'Broń. Strzela pestkami.'},
+ {k:'kurtka',n:'Kurtka',q:1,p:500,cat:'g',d:'Twoja kurtka: -30% obrażeń.'},
+ {k:'gnat',n:'Gnat',q:1,p:300,cat:'g',d:'Twoja broń. Strzela pestkami.'},
  {k:'pestki',n:'Pestki do Gnata',q:10,p:20,cat:'g',d:'10 naboi do gnata.'},
- {k:'kalach',n:'Kałach',q:1,p:500,cat:'g',d:'Broń. Strzela seriami po 3.'},
+ {k:'kalach',n:'Kałach',q:1,p:500,cat:'g',d:'Twoja broń. Strzela seriami po 3.'},
  {k:'magazynek',n:'Magazynek',q:20,p:60,cat:'g',d:'20 naboi do kałacha.'},
  {k:'granat',n:'Granat',q:1,p:50,cat:'g',d:'Jednorazowy, kładzie 1–3 osoby.'},
  {k:'shurikan',n:'Shurikan',q:1,p:25,cat:'g',d:'Jednorazowy rzut.'}];
 const UNIQ=['kurtka','gnat','kalach'];
 const HP=12;
-const VERSION='1.7.0';
+const VERSION='1.7.1';
 let S, lastNick='';
 
 /* ---------- dźwięk ---------- */
@@ -414,22 +414,22 @@ async function shop(){
  let cat='c',sel=SHOP.findIndex(x=>x.cat==cat);
  const list=()=>SHOP.map((s,k)=>[s,k]).filter(([s])=>s.cat==cat);
  const rows=()=>list().map(([s,k])=>`<tr data-s="${k}" class="${k==sel?'sel':''}"><td>${s.n}</td><td class="n">${S.eq[s.k]||0}</td><td class="n">${s.p}</td></tr>`).join('');
- const slotLine=()=>cat=='c'?`<p style="font-size:13px;margin:6px 0 0">Miejsca na sprzęt: <b>${gearUsed()}/${gearSlots()}</b><br>(Ty + każdy gangster niesie 1 sztukę). Zatrudnij ludzi w Gangu, by było ich więcej.</p>`:'';
+ const sideNote=()=>cat=='c'?`Miejsca na sprzęt: <b>${gearUsed()}/${gearSlots()}</b><br>Ty + każdy gangster niesie 1 sztukę. Więcej ludzi w Gangu = więcej miejsca.`:`Broń i amunicja tylko dla Ciebie.<br>Gangsterzy biją się bez broni.`;
+ const slotLine=()=>`<p class="shslot" style="font-size:13px;margin:6px 0 0">${sideNote()}</p>`;
  const tab=c=>`<button class="b shtab ${c==cat?'act':''}" data-t="${c}" style="flex:1;min-height:28px">${c=='c'?'Pojemność':'Broń'}</button>`;
  await openDlg({title:'Sklep internetowy',w:480,html:`<div style="display:flex;gap:5px;margin-bottom:6px">${tab('c')}${tab('g')}</div><div class="shop"><div class="box lst" style="height:210px"><table><thead><tr><th>Nazwa</th><th class="n">Masz</th><th class="n">Cena</th></tr></thead><tbody class="sh">${rows()}</tbody></table></div><div><p>Kasa:<br><b class="shc" style="font-size:18px">${S.cash}</b></p><p class="shd">${SHOP[sel].d}</p>${slotLine()}</div></div>`,buttons:[['buy','Kupuj'],['ok','Powrót']],keep:['buy'],
   onOpen:ov=>{
-   const refresh=()=>{ov.querySelector('.sh').innerHTML=rows();ov.querySelector('.shd').textContent=SHOP[sel].d;const sl=ov.querySelector('.shslot');if(sl)sl.innerHTML=cat=='c'?`Miejsca na sprzęt: <b>${gearUsed()}/${gearSlots()}</b>`:'';ov.querySelectorAll('.shtab').forEach(b=>b.classList.toggle('act',b.dataset.t==cat))};
+   const refresh=()=>{ov.querySelector('.sh').innerHTML=rows();ov.querySelector('.shd').textContent=SHOP[sel].d;const sl=ov.querySelector('.shslot');if(sl)sl.innerHTML=sideNote();ov.querySelectorAll('.shtab').forEach(b=>b.classList.toggle('act',b.dataset.t==cat))};
    ov.querySelectorAll('.shtab').forEach(b=>b.addEventListener('click',()=>{cat=b.dataset.t;sel=SHOP.findIndex(x=>x.cat==cat);refresh()}));
    const tb=ov.querySelector('.sh');const pickRow=e=>{const t=e.target.closest('[data-s]');if(!t)return;sel=+t.dataset.s;refresh()};
    tb.addEventListener('click',pickRow);tb.addEventListener('dblclick',e=>{pickRow(e);ov.querySelector('[data-id=buy]').click()});
-   // podmień statyczny opis slotów na dynamiczny
-   const sp=ov.querySelector('.shd').parentNode;sp.insertAdjacentHTML('beforeend','<p class="shslot" style="font-size:13px;margin:6px 0 0"></p>');refresh()},
+   refresh()},
   onBtn:async(id,ov)=>{const s=SHOP[sel];
    if(UNIQ.includes(s.k)&&S.eq[s.k])return msg('Już to masz.');
    if(s.cat=='c'&&gearUsed()>=gearSlots())return msg('Nie masz komu przydzielić sprzętu. Najpierw zatrudnij ludzi w Gangu.');
    if(S.cash<s.p)return msg('Masz za mało kasy!');
    S.cash-=s.p;S.eq[s.k]+=s.q;sfx('buy');log(`Kupiłeś: ${s.n}.`);render();
-   ov.querySelector('.shc').textContent=S.cash;ov.querySelector('.sh').innerHTML=rows();const sl=ov.querySelector('.shslot');if(sl&&cat=='c')sl.innerHTML=`Miejsca na sprzęt: <b>${gearUsed()}/${gearSlots()}</b>`}});
+   ov.querySelector('.shc').textContent=S.cash;ov.querySelector('.sh').innerHTML=rows();const sl=ov.querySelector('.shslot');if(sl)sl.innerHTML=sideNote()}});
 }
 async function hosp(){
  const mx=()=>Math.min(S.cash,(100-S.cond)*HP);
@@ -510,7 +510,7 @@ async function manual(){
 <p><b>Limity pożyczek (rosną z prestiżem):</b><br>
 • Zdzisio: (1500 przy pierwszej / 1000 przy drugiej) + prestiż × 120.<br>
 • Bank: 1000 + prestiż × 200 − obecny dług bankowy.</p>
-<p><b>Pojemność na towar.</b> 100 (Ty) + 10 × liczba gangsterów + sprzęt. Każda osoba (Ty i każdy gangster) niesie jeden element: torba +20, aktówka +50, Fiat +150. Liczy się najlepszy sprzęt każdej osoby — nadmiarowe sztuki nie liczą się, dopóki nie dojdą kolejni ludzie.</p>
+<p><b>Broń.</b> Kurtka, gnat, kałach i amunicja są wyłącznie dla Ciebie — kupujesz je bez ograniczeń w zakładce „Broń". Gangsterzy nie noszą broni; w bójce pomagają na pięści.</p><p><b>Pojemność na towar.</b> 100 (Ty) + 10 × liczba gangsterów + sprzęt z zakładki „Pojemność". Każda osoba (Ty i każdy gangster) niesie jeden element: torba +20, aktówka +50, Fiat +150. Liczy się najlepszy sprzęt każdej osoby — nadmiarowe sztuki nie liczą się, dopóki nie dojdą kolejni ludzie.</p>
 <p><b>Gang.</b> Nabór 150 zł/os. Limit ludzi = 1 + prestiż ÷ 4. Dniówka 5–200 zł/os naliczana co dzień.<br>
 Morale (0–100%): dniówka ≥40 → +6/dzień, ≥25 → +2, ≥15 → −2, poniżej 15 → −8; brak kasy na dniówkę → −25. Przy morale poniżej 15% ludzie zaczynają odchodzić.<br>
 Impreza: koszt 50 + 30 × liczba ludzi, daje +30 morale. Wyrzucenie kogoś: −10 morale.<br>
