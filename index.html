@@ -80,6 +80,7 @@ input[type=number]{width:110px}
 .chtop{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
 ol.hs{margin:0;padding-left:22px}ol.hs li{padding:2px 0}
 .mob{display:none}
+.shtab.act{box-shadow:inset 0 0 0 2px #f8b636;font-weight:bold}
 @media(max-width:600px){
  body{padding:0;display:block;min-height:100dvh}
  .win{width:100%;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column}
@@ -140,7 +141,7 @@ ol.hs{margin:0;padding-left:22px}ol.hs li{padding:2px 0}
  <nav class="menu" id="menu">
   <div><button class="m">Gra</button><div class="dd"><button data-a="new">Nowa gra</button><button data-a="hs">Najlepsi dilerzy</button><button data-a="quit">Koniec gry</button></div></div>
   <div><button class="m">Opcje</button><div class="dd"><button data-a="bg">Tło gry</button><button data-a="snd" id="o-snd" class="on">Dźwięk włączony</button><button data-a="mus" id="o-mus">Muzyka włączona</button></div></div>
-  <div><button class="m">Informacja</button><div class="dd"><button data-a="help">Jak grać</button><button data-a="about">O grze</button></div></div>
+  <div><button class="m">Informacja</button><div class="dd"><button data-a="help">Jak grać</button><button data-a="manual">Instrukcja (jak co liczone)</button><button data-a="about">O grze</button></div></div>
  </nav>
  <div class="body">
   <div class="tools"><button class="b" data-a="new">Nowa gra</button><button class="b" data-a="chart">Wykres</button><button class="b" data-a="gang">Gang</button><span class="cr">remake · oryginał (C) All41 2000</span></div>
@@ -171,10 +172,20 @@ const dz=n=>n==1?'działka':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'działki'
 const DR=[['Grass',10,32],['Scun',28,46],['Hash',18,32],['Acid',18,40],['Extasy',14,30],['Speed',26,45],['Heroina',36,56],['Kokaina',105,140],['Brown Sugar',42,62],['Grzybki',12,22]];
 const CITIES=['Katowice','Tychy','Oświęcim','Murcki','Zabrze','Gliwice'];
 const MEV=[[0,.35,'Dostawa z Holandii. Dostawa z nowej plantacji.'],[3,.4,'Hoffman 2000 po promocyjnej cenie.'],[3,2.8,'Maleje ilość LSD na rynku. Ludzie są w stanie zapłacić ogromne ceny za działkę.'],[4,3,'Ekstaza staje się coraz bardziej popularna w nocnych lokalach i dyskotekach.'],[7,2.2,'Na weekend zjechali celebryci. Koka schodzi na pniu.'],[6,.45,'Duży transport przeszedł przez granicę. Hera tanieje.'],[9,3,'Sezon się skończył. Grzybków brak, ceny w kosmos.'],[9,.4,'Mokra jesień w Beskidach. Grzybków jest od groma.'],[5,.45,'Ktoś rozkręcił laboratorium w piwnicy. Speed leje się strumieniami.'],[1,2.6,'Na osiedlach susza. Za scuna płacą jak za zboże.'],[2,.4,'Zjechał tir z Maroka. Hasz tanieje.'],[8,2.5,'Policja przechwyciła transport. Brown Sugar idzie po wysokich cenach.']];
-const SHOP=[{k:'kurtka',n:'Kurtka',q:1,p:500,d:'Gruba skóra: -30% obrażeń.'},{k:'torba',n:'Torba',q:1,p:100,d:'+20 miejsca na towar.'},{k:'aktowka',n:'Aktówka',q:1,p:400,d:'+50 miejsca na towar.'},{k:'fiat',n:'Fiat 126p',q:1,p:5000,d:'+150 miejsca, łatwiej uciec.'},{k:'gnat',n:'Gnat',q:1,p:300,d:'Broń. Strzela pestkami.'},{k:'pestki',n:'Pestki do Gnata',q:10,p:20,d:'10 naboi do gnata.'},{k:'kalach',n:'Kałach',q:1,p:500,d:'Broń. Strzela seriami po 3.'},{k:'magazynek',n:'Magazynek',q:20,p:60,d:'20 naboi do kałacha.'},{k:'granat',n:'Granat',q:1,p:50,d:'Jednorazowy, kładzie 1–3 osoby.'},{k:'shurikan',n:'Shurikan',q:1,p:25,d:'Jednorazowy rzut.'}];
-const UNIQ=['kurtka','torba','aktowka','fiat','gnat','kalach'];
+const SHOP=[
+ {k:'torba',n:'Torba',q:1,p:100,cat:'c',d:'+20 miejsca. Jedna na osobę (Ty + gangsterzy).'},
+ {k:'aktowka',n:'Aktówka',q:1,p:400,cat:'c',d:'+50 miejsca. Jedna na osobę.'},
+ {k:'fiat',n:'Fiat 126p',q:1,p:5000,cat:'c',d:'+150 miejsca, łatwiej uciec. Jeden na osobę (konwój maluchów).'},
+ {k:'kurtka',n:'Kurtka',q:1,p:500,cat:'g',d:'Gruba skóra: -30% obrażeń.'},
+ {k:'gnat',n:'Gnat',q:1,p:300,cat:'g',d:'Broń. Strzela pestkami.'},
+ {k:'pestki',n:'Pestki do Gnata',q:10,p:20,cat:'g',d:'10 naboi do gnata.'},
+ {k:'kalach',n:'Kałach',q:1,p:500,cat:'g',d:'Broń. Strzela seriami po 3.'},
+ {k:'magazynek',n:'Magazynek',q:20,p:60,cat:'g',d:'20 naboi do kałacha.'},
+ {k:'granat',n:'Granat',q:1,p:50,cat:'g',d:'Jednorazowy, kładzie 1–3 osoby.'},
+ {k:'shurikan',n:'Shurikan',q:1,p:25,cat:'g',d:'Jednorazowy rzut.'}];
+const UNIQ=['kurtka','gnat','kalach'];
 const HP=12;
-const VERSION='1.6.0';
+const VERSION='1.7.0';
 let S, lastNick='';
 
 /* ---------- dźwięk ---------- */
@@ -209,7 +220,9 @@ function face(k){
 }
 
 /* ---------- logika ---------- */
-const cap=()=>100+S.eq.torba*20+S.eq.aktowka*50+S.eq.fiat*150+S.gang.n*10;
+const gearSlots=()=>1+S.gang.n;
+const gearUsed=()=>S.eq.torba+S.eq.aktowka+S.eq.fiat;
+const cap=()=>{const pc=[];for(let i=0;i<S.eq.fiat;i++)pc.push(150);for(let i=0;i<S.eq.aktowka;i++)pc.push(50);for(let i=0;i<S.eq.torba;i++)pc.push(20);const g=pc.slice(0,gearSlots()).reduce((a,b)=>a+b,0);return 100+S.gang.n*10+g};
 const used=()=>Object.values(S.inv).reduce((a,x)=>a+x.q,0);
 const log=t=>{S.log.push(t);if(S.log.length>80)S.log.shift()};
 function addInv(i,q,c){const x=S.inv[i]||{q:0,c:0};x.c=Math.round((x.c*x.q+c*q)/(x.q+q));x.q+=q;S.inv[i]=x}
@@ -398,10 +411,25 @@ async function drop(){
  if(r.id!='ok')return;remInv(i,cl(r.v.q,0,x.q));render();
 }
 async function shop(){
- let sel=0;const rows=()=>SHOP.map((s,k)=>`<tr data-s="${k}" class="${k==sel?'sel':''}"><td>${s.n}</td><td class="n">${s.q}</td><td class="n">${s.p}</td></tr>`).join('');
- await openDlg({title:'Sklep internetowy',w:470,html:`<div class="shop"><div class="box lst" style="height:230px"><table><thead><tr><th>Nazwa</th><th class="n">Ilość</th><th class="n">Cena</th></tr></thead><tbody class="sh">${rows()}</tbody></table></div><div><p>Kasa:<br><b class="shc" style="font-size:18px">${S.cash}</b></p><p class="shd">${SHOP[0].d}</p></div></div>`,buttons:[['buy','Kupuj'],['ok','Powrót']],keep:['buy'],
-  onOpen:ov=>{const tb=ov.querySelector('.sh');const pickRow=e=>{const t=e.target.closest('[data-s]');if(!t)return;sel=+t.dataset.s;tb.innerHTML=rows();ov.querySelector('.shd').textContent=SHOP[sel].d};tb.addEventListener('click',pickRow);tb.addEventListener('dblclick',e=>{pickRow(e);ov.querySelector('[data-id=buy]').click()})},
-  onBtn:async(id,ov)=>{const s=SHOP[sel];if(UNIQ.includes(s.k)&&S.eq[s.k])return msg('Już to masz.');if(S.cash<s.p)return msg('Masz za mało kasy lub miejsca!');S.cash-=s.p;S.eq[s.k]+=s.q;sfx('buy');log(`Kupiłeś: ${s.n}.`);render();ov.querySelector('.shc').textContent=S.cash}});
+ let cat='c',sel=SHOP.findIndex(x=>x.cat==cat);
+ const list=()=>SHOP.map((s,k)=>[s,k]).filter(([s])=>s.cat==cat);
+ const rows=()=>list().map(([s,k])=>`<tr data-s="${k}" class="${k==sel?'sel':''}"><td>${s.n}</td><td class="n">${S.eq[s.k]||0}</td><td class="n">${s.p}</td></tr>`).join('');
+ const slotLine=()=>cat=='c'?`<p style="font-size:13px;margin:6px 0 0">Miejsca na sprzęt: <b>${gearUsed()}/${gearSlots()}</b><br>(Ty + każdy gangster niesie 1 sztukę). Zatrudnij ludzi w Gangu, by było ich więcej.</p>`:'';
+ const tab=c=>`<button class="b shtab ${c==cat?'act':''}" data-t="${c}" style="flex:1;min-height:28px">${c=='c'?'Pojemność':'Broń'}</button>`;
+ await openDlg({title:'Sklep internetowy',w:480,html:`<div style="display:flex;gap:5px;margin-bottom:6px">${tab('c')}${tab('g')}</div><div class="shop"><div class="box lst" style="height:210px"><table><thead><tr><th>Nazwa</th><th class="n">Masz</th><th class="n">Cena</th></tr></thead><tbody class="sh">${rows()}</tbody></table></div><div><p>Kasa:<br><b class="shc" style="font-size:18px">${S.cash}</b></p><p class="shd">${SHOP[sel].d}</p>${slotLine()}</div></div>`,buttons:[['buy','Kupuj'],['ok','Powrót']],keep:['buy'],
+  onOpen:ov=>{
+   const refresh=()=>{ov.querySelector('.sh').innerHTML=rows();ov.querySelector('.shd').textContent=SHOP[sel].d;const sl=ov.querySelector('.shslot');if(sl)sl.innerHTML=cat=='c'?`Miejsca na sprzęt: <b>${gearUsed()}/${gearSlots()}</b>`:'';ov.querySelectorAll('.shtab').forEach(b=>b.classList.toggle('act',b.dataset.t==cat))};
+   ov.querySelectorAll('.shtab').forEach(b=>b.addEventListener('click',()=>{cat=b.dataset.t;sel=SHOP.findIndex(x=>x.cat==cat);refresh()}));
+   const tb=ov.querySelector('.sh');const pickRow=e=>{const t=e.target.closest('[data-s]');if(!t)return;sel=+t.dataset.s;refresh()};
+   tb.addEventListener('click',pickRow);tb.addEventListener('dblclick',e=>{pickRow(e);ov.querySelector('[data-id=buy]').click()});
+   // podmień statyczny opis slotów na dynamiczny
+   const sp=ov.querySelector('.shd').parentNode;sp.insertAdjacentHTML('beforeend','<p class="shslot" style="font-size:13px;margin:6px 0 0"></p>');refresh()},
+  onBtn:async(id,ov)=>{const s=SHOP[sel];
+   if(UNIQ.includes(s.k)&&S.eq[s.k])return msg('Już to masz.');
+   if(s.cat=='c'&&gearUsed()>=gearSlots())return msg('Nie masz komu przydzielić sprzętu. Najpierw zatrudnij ludzi w Gangu.');
+   if(S.cash<s.p)return msg('Masz za mało kasy!');
+   S.cash-=s.p;S.eq[s.k]+=s.q;sfx('buy');log(`Kupiłeś: ${s.n}.`);render();
+   ov.querySelector('.shc').textContent=S.cash;ov.querySelector('.sh').innerHTML=rows();const sl=ov.querySelector('.shslot');if(sl&&cat=='c')sl.innerHTML=`Miejsca na sprzęt: <b>${gearUsed()}/${gearSlots()}</b>`}});
 }
 async function hosp(){
  const mx=()=>Math.min(S.cash,(100-S.cond)*HP);
@@ -469,6 +497,39 @@ function chart(){
   onOpen:ov=>{const cv=ov.querySelector('canvas'),go=()=>draw(cv,+ov.querySelector('.cs').value,+ov.querySelector('.sc').value);ov._go=go;ov.querySelectorAll('select').forEach(s=>s.addEventListener('change',go));const ro=new ResizeObserver(go);ro.observe(cv)},
   onBtn:(id,ov)=>ov._go()});
 }
+async function manual(){
+ const h=`<div style="font-size:13px;line-height:1.5">
+<p><b>Cel.</b> Kupuj tanio, sprzedawaj drogo, przetrwaj do końca gry. Wynik końcowy = <b>kasa + depozyt − dług u Zdzisia − dług bankowy</b>.</p>
+<p><b>Start.</b> 198 zł, 104 zł długu u Zdzisia, kondycja 100%, prestiż 0.</p>
+<p><b>Dzień i przejazd.</b> Każdy przejazd do innego miasta to nowy dzień. Koszt przejazdu 5–10 zł (z Fiatem 15 zł). W nowym dniu naliczają się odsetki, dniówki gangu i losowe zdarzenie.</p>
+<p><b>Ceny.</b> 10 towarów, ceny wahają się co dzień i różnią między miastami. Zdarzenia (dostawa, susza, celebryci, sezon na grzyby) potrafią mocno podbić lub zbić cenę. Podgląd w „Wykres”.</p>
+<p><b>Długi (naliczane co dzień):</b><br>
+• Zdzisio: 1. pożyczka 10%/dzień, 2. i kolejne 20%/dzień. Max 2 pożyczki naraz. Spłata do zera zeruje licznik.<br>
+• Bank: 5%/dzień.<br>
+• Depozyt rośnie +1%/dzień.</p>
+<p><b>Limity pożyczek (rosną z prestiżem):</b><br>
+• Zdzisio: (1500 przy pierwszej / 1000 przy drugiej) + prestiż × 120.<br>
+• Bank: 1000 + prestiż × 200 − obecny dług bankowy.</p>
+<p><b>Pojemność na towar.</b> 100 (Ty) + 10 × liczba gangsterów + sprzęt. Każda osoba (Ty i każdy gangster) niesie jeden element: torba +20, aktówka +50, Fiat +150. Liczy się najlepszy sprzęt każdej osoby — nadmiarowe sztuki nie liczą się, dopóki nie dojdą kolejni ludzie.</p>
+<p><b>Gang.</b> Nabór 150 zł/os. Limit ludzi = 1 + prestiż ÷ 4. Dniówka 5–200 zł/os naliczana co dzień.<br>
+Morale (0–100%): dniówka ≥40 → +6/dzień, ≥25 → +2, ≥15 → −2, poniżej 15 → −8; brak kasy na dniówkę → −25. Przy morale poniżej 15% ludzie zaczynają odchodzić.<br>
+Impreza: koszt 50 + 30 × liczba ludzi, daje +30 morale. Wyrzucenie kogoś: −10 morale.<br>
+<i>Rada: dniówka 25 zł trzyma morale w górę bez imprez.</i></p>
+<p><b>Kondycja i szpital.</b> Leczenie 12 zł za 1%. Kondycja regeneruje się +1%/dzień. Przy 0% ginie się.</p>
+<p><b>Zdarzenia po przejeździe</b> (losowo jedno): doliniarze okradają z gotówki, napad osiedlowego gangu, nalot policji, znaleziony towar lub portfel, hurtowy diler (okazja albo pułapka), nowy kolega do gangu, a przy dużym długu — windykatorzy Zdzisia.</p>
+<p><b>Walka.</b> Napastników: policja 2–4, dresiarze 2–5.<br>
+Szansa czystej ucieczki = 55% + Fiat 20% + broń 15% + 4%/gangster − 8% (policja) − 4% za każdego napastnika powyżej dwóch, w zakresie 20–90%.<br>
+Trafienia losują część ciała: tyłek ×0.5, ręka ×0.7, noga ×0.8, plecy ×1, brzuch ×1.2, głowa ×2.2. Kurtka ścina obrażenia o 30% (poza głową).<br>
+Obrażenia bazowe: kamień 3–7, strzał 8–15, bicie 2–6 (× mnożnik części ciała).<br>
+• Uciekam: jedna próba; jak się uda — czysto, jak nie — jedna salwa i i tak uciekasz (o ile przeżyjesz).<br>
+• Stoję: policja zabiera towar i daje grzywnę; dresiarze biją i okradają. Bez rund.<br>
+• Bronię się (tylko z bronią): walka w rundach aż ich położysz albo zrezygnujesz.</p>
+<p><b>Prestiż.</b> Rośnie za wygrane walki (policja +8, dresiarze +3) i duże zyskowne sprzedaże. Spada za drobne sprzedaże, ucieczki i bycie okradzionym. Wyższy prestiż = większy gang i większe pożyczki.</p>
+<p><b>Zapis.</b> Gra zapisuje się sama po każdym ruchu w tej przeglądarce. Po odświeżeniu wybierz „Kontynuuj”.</p>
+</div>`;
+ await openDlg({title:'Instrukcja – jak co jest liczone',w:460,html:h,buttons:[['ok','Zamknij']]});
+}
+
 async function hs(){let a=[];try{a=JSON.parse(localStorage.getItem('maxdila_hs')||'[]')}catch(e){}
  return msg(a.length?`<ol class="hs">${a.map(x=>`<li>${esc(x.n)} — <b>${esc(x.s)} zł</b> (dzień ${esc(x.d)})</li>`).join('')}</ol>`:'Jeszcze nikt nie skończył gry.','Najlepsi dilerzy')}
 async function startDlg(){
@@ -500,7 +561,7 @@ const ACT={new:startDlg,hs,quit:async()=>{if(S.over)return;const r=await openDlg
  bg:()=>{const b=document.body,n=(+b.className.slice(2)+1)%3;b.className='bg'+n},snd:()=>{snd=!snd;$('#o-snd').classList.toggle('on',snd)},mus:()=>music(!mus),
  help:()=>msg('Kupuj tanio, sprzedawaj drogo. Każdy przejazd do innego miasta to nowy dzień: dług u Zdzisia rośnie 10–20%, pożyczka bankowa 5%, gang chce dniówkę, a po drodze czekają doliniarze, dresiarze i policja.<br><br>Bez broni możesz tylko uciekać albo stać. Broń kupisz w Sklepie, kondycję podreperujesz w Szpitalu. Na koniec liczy się kasa + depozyt − dług.<br><br>Gra zapisuje się sama po każdym ruchu w tej przeglądarce – po odświeżeniu lub zamknięciu karty wróć i wybierz „Kontynuuj”.','Jak grać'),
  about:()=>msg(`MaxDila 2000 – remake w przeglądarce, wersja ${VERSION}.<br>Na podstawie gry MaxDila v1.0 (C) by All41 2000.`,'O grze'),
- chart,gang,drop,buy,sell,shop,hosp:hosp,fin,eq:equip};
+ chart,gang,drop,buy,sell,shop,hosp:hosp,fin,eq:equip,manual};
 document.addEventListener('click',e=>{
  const m=e.target.closest('.menu>div');document.querySelectorAll('.menu>div').forEach(d=>{if(d!==m)d.classList.remove('open')});
  if(e.target.closest('.m'))m.classList.toggle('open');

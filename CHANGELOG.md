@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0 – 2026-11-29
+- Sklep ma teraz zakładki: „Pojemność" i „Broń".
+- Torba, aktówka i Fiat kupowane sztuka po sztuce. Każda osoba (Ty + każdy gangster) niesie jeden element, więc więcej ludzi = więcej miejsca na sprzęt. Liczy się najlepszy sprzęt każdej osoby.
+- Sklep pokazuje zajęte/dostępne miejsca na sprzęt oraz ile czego już masz.
+- Menu Informacja → „Instrukcja (jak co liczone)": pełny opis mechaniki i wzorów.
+
 ## 1.6.0 – 2026-11-29
 - Okno Gang: poziomy pasek morale (0–100%, kolor wg poziomu) i podpowiedź na żywo.
 - Przy zmianie dniówki od razu widać, czy morale rośnie czy spada i za ile dni ludzie zaczną odchodzić, oraz dzienny koszt gangu.
