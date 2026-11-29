@@ -81,6 +81,11 @@ input[type=number]{width:110px}
 ol.hs{margin:0;padding-left:22px}ol.hs li{padding:2px 0}
 .mob{display:none}
 .shtab.act{box-shadow:inset 0 0 0 2px #f8b636;font-weight:bold}
+.shright{height:210px;overflow:auto}
+.info{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:5px;border:1px solid #2b6fd6;border-radius:50%;color:#1760c4;font:italic bold 11px/1 Georgia,serif;cursor:help;vertical-align:middle;user-select:none}
+.info:hover,.info:focus{background:#dce6ff;outline:none}
+tr.sel .info{border-color:#fff;color:#fff}tr.sel .info:hover,tr.sel .info:focus{background:#ffffff40}
+.tip{position:fixed;z-index:60;max-width:220px;background:#ffffe0;border:1px solid #777;padding:7px 9px;font-size:12px;line-height:1.4;box-shadow:2px 3px 6px #0006;border-radius:4px;color:#000}
 @media(max-width:600px){
  body{padding:0;display:block;min-height:100dvh}
  .win{width:100%;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column}
@@ -106,6 +111,7 @@ ol.hs{margin:0;padding-left:22px}ol.hs li{padding:2px 0}
  .hd{font-size:13px;min-height:24px}
  td,th{padding:2px 3px}
  .shop{grid-template-columns:1fr}
+ .shright{height:auto}
  .ov{padding:6px}
  .dsk{display:none}.mob{display:inline}
 }
@@ -185,7 +191,7 @@ const SHOP=[
  {k:'shurikan',n:'Shurikan',q:1,p:25,cat:'g',d:'Jednorazowy rzut.'}];
 const UNIQ=['kurtka','gnat','kalach'];
 const HP=12;
-const VERSION='1.9.0';
+const VERSION='1.9.1';
 let S, lastNick='';
 
 /* ---------- dźwięk ---------- */
@@ -415,16 +421,23 @@ async function shop(){
  let cat='c',sel=SHOP.findIndex(x=>x.cat==cat);
  const list=()=>SHOP.map((s,k)=>[s,k]).filter(([s])=>s.cat==cat);
  const owned=s=>S.eq[s.k]||0;
- const rows=()=>list().map(([s,k])=>`<tr data-s="${k}" class="${k==sel?'sel':''}"><td>${s.n}</td><td class="n">${owned(SHOP[k])}</td><td class="n">${s.p}</td></tr>`).join('');
+ const rows=()=>list().map(([s,k])=>`<tr data-s="${k}" class="${k==sel?'sel':''}"><td>${s.n}<span class="info" data-info="${k}" role="button" tabindex="0" aria-label="Info: ${esc(s.n)}">i</span></td><td class="n">${owned(SHOP[k])}</td><td class="n">${s.p}</td></tr>`).join('');
  const sideNote=()=>{if(cat!='c')return `Broń i amunicja tylko dla Ciebie.<br>Gangsterzy biją się bez broni.`;const k=SHOP[sel].k,have=S.eq[k]||0,pe=people();return `${SHOP[sel].n}: <b>${have}/${pe}</b><br>Każda osoba (Ty + ${S.gang.n} gang) może mieć po jednym z każdego: torbę, aktówkę i Fiata.<br>${have<pe?'Możesz dokupić kolejną sztukę.':'Komplet dla tylu osób — zatrudnij gangstera, by mieć więcej.'}`;};
  const slotLine=()=>`<p class="shslot" style="font-size:13px;margin:6px 0 0">${sideNote()}</p>`;
  const tab=c=>`<button class="b shtab ${c==cat?'act':''}" data-t="${c}" style="flex:1;min-height:28px">${c=='c'?'Pojemność':'Broń'}</button>`;
- await openDlg({title:'Sklep internetowy',w:480,html:`<div style="display:flex;gap:5px;margin-bottom:6px">${tab('c')}${tab('g')}</div><div class="shop"><div class="box lst" style="height:210px"><table><thead><tr><th>Nazwa</th><th class="n">Masz</th><th class="n">Cena</th></tr></thead><tbody class="sh">${rows()}</tbody></table></div><div><p>Kasa:<br><b class="shc" style="font-size:18px">${S.cash}</b></p><p class="shd">${SHOP[sel].d}</p>${slotLine()}</div></div>`,buttons:[['buy','Kupuj'],['ok','Powrót']],keep:['buy'],
+ await openDlg({title:'Sklep internetowy',w:480,html:`<div style="display:flex;gap:5px;margin-bottom:6px">${tab('c')}${tab('g')}</div><div class="shop"><div class="box lst" style="height:210px"><table><thead><tr><th>Nazwa</th><th class="n">Masz</th><th class="n">Cena</th></tr></thead><tbody class="sh">${rows()}</tbody></table></div><div class="shright"><p style="margin:0 0 8px">Kasa:<br><b class="shc" style="font-size:18px">${S.cash}</b></p>${slotLine()}<p style="font-size:12px;color:#555;margin-top:8px">„i" przy nazwie = opis (dotknij / najedź).</p></div></div>`,buttons:[['buy','Kupuj'],['ok','Powrót']],keep:['buy'],
   onOpen:ov=>{
-   const refresh=()=>{ov.querySelector('.sh').innerHTML=rows();ov.querySelector('.shd').textContent=SHOP[sel].d;const sl=ov.querySelector('.shslot');if(sl)sl.innerHTML=sideNote();ov.querySelectorAll('.shtab').forEach(b=>b.classList.toggle('act',b.dataset.t==cat))};
+   let tip=null;
+   const hideTip=()=>{if(tip){tip.remove();tip=null}};
+   const showTip=el=>{hideTip();const k=+el.dataset.info;tip=document.createElement('div');tip.className='tip';tip.textContent=SHOP[k].d;document.body.appendChild(tip);const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;let x=r.right+8,y=r.top-2;if(x+w>innerWidth-4)x=r.left-w-8;if(x<4)x=4;if(y+h>innerHeight-4)y=innerHeight-h-4;tip.style.left=x+'px';tip.style.top=Math.max(4,y)+'px'};
+   const refresh=()=>{hideTip();ov.querySelector('.sh').innerHTML=rows();const sl=ov.querySelector('.shslot');if(sl)sl.innerHTML=sideNote();ov.querySelectorAll('.shtab').forEach(b=>b.classList.toggle('act',b.dataset.t==cat))};
    ov.querySelectorAll('.shtab').forEach(b=>b.addEventListener('click',()=>{cat=b.dataset.t;sel=SHOP.findIndex(x=>x.cat==cat);refresh()}));
-   const tb=ov.querySelector('.sh');const pickRow=e=>{const t=e.target.closest('[data-s]');if(!t)return;sel=+t.dataset.s;refresh()};
-   tb.addEventListener('click',pickRow);tb.addEventListener('dblclick',e=>{pickRow(e);ov.querySelector('[data-id=buy]').click()});
+   const tb=ov.querySelector('.sh');const pickRow=e=>{const inf=e.target.closest('.info');if(inf){e.stopPropagation();showTip(inf);return}const t=e.target.closest('[data-s]');if(!t)return;sel=+t.dataset.s;refresh()};
+   tb.addEventListener('click',pickRow);tb.addEventListener('dblclick',e=>{if(e.target.closest('.info'))return;pickRow(e);ov.querySelector('[data-id=buy]').click()});
+   ov.addEventListener('mouseover',e=>{const el=e.target.closest('.info');if(el)showTip(el)});
+   ov.addEventListener('mouseout',e=>{if(e.target.closest('.info'))hideTip()});
+   ov.addEventListener('click',e=>{if(!e.target.closest('.info'))hideTip()});
+   ov.addEventListener('keydown',e=>{const el=e.target.closest('.info');if(el&&(e.key=='Enter'||e.key==' ')){e.preventDefault();showTip(el)}});
    refresh()},
   onBtn:async(id,ov)=>{const s=SHOP[sel];
    if(UNIQ.includes(s.k)&&S.eq[s.k])return msg('Już to masz.');

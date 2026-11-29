@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.1 – 2026-11-30
+- Przy każdym produkcie w sklepie jest ikona „i" — najedź myszką lub dotknij palcem, by zobaczyć opis.
+- Okno sklepu ma stałą wysokość — nie skacze przy zmianie produktu (długi opis przeniesiony do dymki).
+
 ## 1.9.0 – 2026-11-30
 - Nowy model pojemności: każda osoba (Ty i każdy gangster) może mieć po jednym z KAŻDEGO rodzaju — torbę, aktówkę i Fiata naraz. Każdego typu możesz mieć tyle sztuk, ile masz osób.
 - Licznik w sklepie pokazuje stan wybranego przedmiotu (np. „Aktówka: 0/2").
