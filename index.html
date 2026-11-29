@@ -185,7 +185,7 @@ const SHOP=[
  {k:'shurikan',n:'Shurikan',q:1,p:25,cat:'g',d:'Jednorazowy rzut.'}];
 const UNIQ=['kurtka','gnat','kalach'];
 const HP=12;
-const VERSION='1.8.1';
+const VERSION='1.8.2';
 let S, lastNick='';
 
 /* ---------- dźwięk ---------- */
@@ -421,7 +421,7 @@ async function shop(){
  const owned=s=>s.cat=='c'?gearCount(s.k):(S.eq[s.k]||0);
  const rows=()=>list().map(([s,k])=>`<tr data-s="${k}" class="${k==sel?'sel':''}"><td>${s.n}</td><td class="n">${owned(SHOP[k])}</td><td class="n">${s.p}</td></tr>`).join('');
  const people=()=>S.carriers.map((c,i)=>`${i?'Gang '+i:'Ty'}: ${c?({torba:'torba',aktowka:'aktówka',fiat:'Fiat'})[c]:'—'}`).join('<br>');
- const sideNote=()=>{if(cat!='c')return `Broń i amunicja tylko dla Ciebie.<br>Gangsterzy biją się bez broni.`;const tot=S.carriers.length,fr=freeSlots();return `Zajęte miejsca: <b>${tot-fr}/${tot}</b> (Ty + ${S.gang.n} gang).<br>Każda osoba niesie 1 sztukę. ${fr?`Masz ${fr} wolnych.`:'Brak wolnych — zatrudnij gangstera w Gangu, by dokupić kolejny sprzęt.'}<br><br>${people()}`;};
+ const sideNote=()=>{if(cat!='c')return `Broń i amunicja tylko dla Ciebie.<br>Gangsterzy biją się bez broni.`;const tot=S.carriers.length,fr=freeSlots();return `Zajęte miejsca: <b>${tot-fr}/${tot}</b><br>(${tot-fr} sprzętu na ${tot} osób: Ty + ${S.gang.n} gang).<br>Każda osoba niesie max 1 sztukę.${fr?` Wolne: ${fr}.`:' Brak wolnych — zatrudnij gangstera w Gangu, by dokupić.'}<br><br>${people()}`;};
  const slotLine=()=>`<p class="shslot" style="font-size:13px;margin:6px 0 0">${sideNote()}</p>`;
  const tab=c=>`<button class="b shtab ${c==cat?'act':''}" data-t="${c}" style="flex:1;min-height:28px">${c=='c'?'Pojemność':'Broń'}</button>`;
  await openDlg({title:'Sklep internetowy',w:480,html:`<div style="display:flex;gap:5px;margin-bottom:6px">${tab('c')}${tab('g')}</div><div class="shop"><div class="box lst" style="height:210px"><table><thead><tr><th>Nazwa</th><th class="n">Masz</th><th class="n">Cena</th></tr></thead><tbody class="sh">${rows()}</tbody></table></div><div><p>Kasa:<br><b class="shc" style="font-size:18px">${S.cash}</b></p><p class="shd">${SHOP[sel].d}</p>${slotLine()}</div></div>`,buttons:[['buy','Kupuj'],['ok','Powrót']],keep:['buy'],
@@ -433,7 +433,7 @@ async function shop(){
    refresh()},
   onBtn:async(id,ov)=>{const s=SHOP[sel];
    if(UNIQ.includes(s.k)&&S.eq[s.k])return msg('Już to masz.');
-   if(s.cat=='c'){const i=S.carriers.findIndex(c=>!c);if(i<0)return msg('Wszyscy już mają sprzęt. Zatrudnij nowego gangstera, żeby dokupić kolejny.');if(S.cash<s.p)return msg('Masz za mało kasy!');S.cash-=s.p;S.carriers[i]=s.k;log(`${i?'Gangster '+i:'Ty'} dostaje: ${s.n}.`)}
+   if(s.cat=='c'){const i=S.carriers.findIndex(c=>!c);if(i<0)return msg(`Brak wolnych miejsc na sprzęt (${S.carriers.length}/${S.carriers.length} zajęte). Każda osoba — Ty i każdy gangster — niesie już po 1 sztuce. Zatrudnij nowego gangstera w Gangu, żeby dokupić kolejny sprzęt.`);if(S.cash<s.p)return msg('Masz za mało kasy!');S.cash-=s.p;S.carriers[i]=s.k;log(`${i?'Gangster '+i:'Ty'} dostaje: ${s.n}.`)}
    else{if(S.cash<s.p)return msg('Masz za mało kasy!');S.cash-=s.p;S.eq[s.k]+=s.q;log(`Kupiłeś: ${s.n}.`)}
    sfx('buy');render();
    ov.querySelector('.shc').textContent=S.cash;ov.querySelector('.sh').innerHTML=rows();const sl=ov.querySelector('.shslot');if(sl)sl.innerHTML=sideNote()}});

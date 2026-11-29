@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.2 – 2026-11-30
+- Licznik miejsc na sprzęt w formacie m/n (przedmioty / osoby, licząc Ciebie): np. masz torbę i 1 gangstera bez sprzętu → 1/2.
+- Komunikat przy braku miejsc mówi wprost, że brakuje miejsc i trzeba zatrudnić gangstera — już nie sugeruje, że masz dany przedmiot.
+
 ## 1.8.1 – 2026-11-29
 - Czytelniejszy opis miejsc na sprzęt w sklepie: „Zajęte miejsca: X/Y" zamiast mylącego „Wolne 0 z 1", z podpowiedzią, że trzeba zatrudnić gangstera, by dokupić więcej.
 
