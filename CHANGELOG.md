@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.1 – 2026-11-29
+- Czytelniejszy opis miejsc na sprzęt w sklepie: „Zajęte miejsca: X/Y" zamiast mylącego „Wolne 0 z 1", z podpowiedzią, że trzeba zatrudnić gangstera, by dokupić więcej.
+
 ## 1.8.0 – 2026-11-29
 - Pojemność jawnie na głowę: Ty i każdy gangster macie po jednym miejscu na sprzęt. Sprzęt kupujesz do pustego miejsca, nic ponad to — nowy gangster to jedno nowe miejsce.
 - Gdy gangster odchodzi (zwolnienie lub niskie morale), zabiera swój sprzęt, więc tracisz tę pojemność. Trudniej utrzymać dużą pojemność.
