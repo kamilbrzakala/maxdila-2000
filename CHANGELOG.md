@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.0 – 2026-11-30
+- Nowy model pojemności: każda osoba (Ty i każdy gangster) może mieć po jednym z KAŻDEGO rodzaju — torbę, aktówkę i Fiata naraz. Każdego typu możesz mieć tyle sztuk, ile masz osób.
+- Licznik w sklepie pokazuje stan wybranego przedmiotu (np. „Aktówka: 0/2").
+- Po utracie gangstera nadmiar sprzętu danego typu przepada (clamp do liczby osób).
+- Stare zapisy (oba poprzednie modele) są automatycznie przeliczane.
+
 ## 1.8.2 – 2026-11-30
 - Licznik miejsc na sprzęt w formacie m/n (przedmioty / osoby, licząc Ciebie): np. masz torbę i 1 gangstera bez sprzętu → 1/2.
 - Komunikat przy braku miejsc mówi wprost, że brakuje miejsc i trzeba zatrudnić gangstera — już nie sugeruje, że masz dany przedmiot.
