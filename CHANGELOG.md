@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0 – 2026-11-29
+- Okno Gang: poziomy pasek morale (0–100%, kolor wg poziomu) i podpowiedź na żywo.
+- Przy zmianie dniówki od razu widać, czy morale rośnie czy spada i za ile dni ludzie zaczną odchodzić, oraz dzienny koszt gangu.
+
 ## 1.5.1 – 2026-11-26
 - Czysty start nie tworzy już zapisu. Zapis powstaje dopiero po pierwszym ruchu, więc pusty start pokazuje zwykły panel, a „Kontynuuj” tylko gdy jest realny stan gry.
 

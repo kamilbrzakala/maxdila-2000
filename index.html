@@ -174,7 +174,7 @@ const MEV=[[0,.35,'Dostawa z Holandii. Dostawa z nowej plantacji.'],[3,.4,'Hoffm
 const SHOP=[{k:'kurtka',n:'Kurtka',q:1,p:500,d:'Gruba skóra: -30% obrażeń.'},{k:'torba',n:'Torba',q:1,p:100,d:'+20 miejsca na towar.'},{k:'aktowka',n:'Aktówka',q:1,p:400,d:'+50 miejsca na towar.'},{k:'fiat',n:'Fiat 126p',q:1,p:5000,d:'+150 miejsca, łatwiej uciec.'},{k:'gnat',n:'Gnat',q:1,p:300,d:'Broń. Strzela pestkami.'},{k:'pestki',n:'Pestki do Gnata',q:10,p:20,d:'10 naboi do gnata.'},{k:'kalach',n:'Kałach',q:1,p:500,d:'Broń. Strzela seriami po 3.'},{k:'magazynek',n:'Magazynek',q:20,p:60,d:'20 naboi do kałacha.'},{k:'granat',n:'Granat',q:1,p:50,d:'Jednorazowy, kładzie 1–3 osoby.'},{k:'shurikan',n:'Shurikan',q:1,p:25,d:'Jednorazowy rzut.'}];
 const UNIQ=['kurtka','torba','aktowka','fiat','gnat','kalach'];
 const HP=12;
-const VERSION='1.5.1';
+const VERSION='1.6.0';
 let S, lastNick='';
 
 /* ---------- dźwięk ---------- */
@@ -430,12 +430,26 @@ async function fin(){
 async function gang(){
  const G=S.gang,maxN=()=>1+Math.floor(Math.max(0,S.prest)/4),party=()=>50+30*G.n;
  const mor=()=>G.mor<25?'Słabe':G.mor<50?'Średnie':G.mor<80?'Dobre':'Wyśmienite';
- const r=await openDlg({title:'Informacje o współpracownikach',w:400,html:`<p><label>Nazwa gangu: <input name="gn" maxlength="24" value="${esc(G.name)}"></label></p><div class="frow"><span style="flex:1">Ilość ludzi: <b class="gc">${G.n}</b></span><button class="b" data-id="hire">Nabór (150 zł)</button><button class="b" data-id="fire">Wyrzuć jednego</button></div><p><label>Dniówka na głowę: <input name="w" type="number" min="5" max="200" step="5" value="${G.wage}"></label></p><div class="frow"><span style="flex:1">Morale: <b class="gm">${mor()}</b></span><button class="b" data-id="party">Impreza (<span class="gp">${party()}</span> zł)</button></div><p style="font-size:13px">Każdy człowiek: +10 miejsca, pomaga w bójkach i odgania doliniarzy. Większy prestiż = więcej chętnych.</p>`,buttons:[['ok','OK']],keep:['hire','fire','party'],
+ const mDelta=w=>w>=40?6:w>=25?2:w>=15?-2:-8;              // zmiana morale/dzień wg dniówki
+ const upd=ov=>{
+  const w=cl(ov.querySelector('[name=w]').value,5,200)||20,d=mDelta(w);
+  const col=G.mor<25?'#d33':G.mor<50?'#e8a000':'#2a9d2a';
+  const f=ov.querySelector('.mfill');f.style.width=G.mor+'%';f.style.background=col;
+  ov.querySelector('.mtext').textContent=G.mor+'% · '+mor();
+  const cost=G.n*w,ct=G.n?` Koszt ${cost} zł/dzień.`:' (najpierw zatrudnij ludzi).';
+  let line;
+  if(d>=0)line=`Dniówka ${w} zł: morale rośnie (+${d}/dzień), bez imprez.${ct}`;
+  else{const days=Math.max(0,Math.ceil((G.mor-14)/-d));line=`Dniówka ${w} zł: morale spada (${d}/dzień) — odejścia za ok. ${days==1?'1 dzień':days+' dni'}.${ct}`}
+  ov.querySelector('.gmdays').textContent=line;
+  ov.querySelector('.gc').textContent=G.n;ov.querySelector('.gp').textContent=party();
+ };
+ const r=await openDlg({title:'Informacje o współpracownikach',w:400,html:`<p><label>Nazwa gangu: <input name="gn" maxlength="24" value="${esc(G.name)}"></label></p><div class="frow"><span style="flex:1">Ilość ludzi: <b class="gc">${G.n}</b></span><button class="b" data-id="hire">Nabór (150 zł)</button><button class="b" data-id="fire">Wyrzuć jednego</button></div><p style="margin-bottom:3px">Morale: <b class="mtext"></b></p><div class="bar" style="margin-bottom:8px"><i class="mfill" style="background:#2a9d2a"></i></div><p class="gmdays" style="font-size:13px;margin:0 0 8px"></p><div class="frow"><label style="flex:1">Dniówka na głowę: <input name="w" type="number" min="5" max="200" step="5" value="${G.wage}"></label><button class="b" data-id="party">Impreza (<span class="gp">${party()}</span> zł)</button></div><p style="font-size:13px">Każdy człowiek: +10 miejsca, pomaga w bójkach i odgania doliniarzy. Dniówka ≥25 zł trzyma morale w górę bez imprez.</p>`,buttons:[['ok','OK']],keep:['hire','fire','party'],
+  onOpen:ov=>{upd(ov);ov.querySelector('[name=w]').addEventListener('input',()=>upd(ov))},
   onBtn:async(id,ov)=>{
    if(id=='hire'){if(G.n>=maxN())return msg('Nikt poważny nie chce pracować dla leszcza. Zdobądź więcej prestiżu.');if(S.cash<150)return msg('Nie masz kasy na wpisowe.');S.cash-=150;G.n++;log('Do gangu dołączył nowy człowiek.')}
    if(id=='fire'&&G.n){G.n--;G.mor=Math.max(0,G.mor-10)}
    if(id=='party'){if(!G.n)return msg('Impreza sam ze sobą? Smutne.');if(S.cash<party())return msg('Nie stać cię na imprezę.');S.cash-=party();G.mor=Math.min(100,G.mor+30);log('Impreza do białego rana. Morale w górę.');msg('Urządzasz imprezę dla gangu. Morale gangu wzrasta...')}
-   ov.querySelector('.gc').textContent=G.n;ov.querySelector('.gm').textContent=mor();ov.querySelector('.gp').textContent=party();render()}});
+   upd(ov);render()}});
  G.name=(r.v.gn||'').trim()||G.name;G.wage=cl(r.v.w,5,200)||20;
 }
 function equip(){
