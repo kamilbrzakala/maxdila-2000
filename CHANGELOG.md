@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.2 – 2026-11-30
+- Prawy panel sklepu uproszczony: tylko kasa i licznik wybranego przedmiotu (np. „Torba: 0/1"). Pełny opis został pod ikoną „i".
+
 ## 1.9.1 – 2026-11-30
 - Przy każdym produkcie w sklepie jest ikona „i" — najedź myszką lub dotknij palcem, by zobaczyć opis.
 - Okno sklepu ma stałą wysokość — nie skacze przy zmianie produktu (długi opis przeniesiony do dymki).

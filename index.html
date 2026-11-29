@@ -191,7 +191,7 @@ const SHOP=[
  {k:'shurikan',n:'Shurikan',q:1,p:25,cat:'g',d:'Jednorazowy rzut.'}];
 const UNIQ=['kurtka','gnat','kalach'];
 const HP=12;
-const VERSION='1.9.1';
+const VERSION='1.9.2';
 let S, lastNick='';
 
 /* ---------- dźwięk ---------- */
@@ -422,10 +422,10 @@ async function shop(){
  const list=()=>SHOP.map((s,k)=>[s,k]).filter(([s])=>s.cat==cat);
  const owned=s=>S.eq[s.k]||0;
  const rows=()=>list().map(([s,k])=>`<tr data-s="${k}" class="${k==sel?'sel':''}"><td>${s.n}<span class="info" data-info="${k}" role="button" tabindex="0" aria-label="Info: ${esc(s.n)}">i</span></td><td class="n">${owned(SHOP[k])}</td><td class="n">${s.p}</td></tr>`).join('');
- const sideNote=()=>{if(cat!='c')return `Broń i amunicja tylko dla Ciebie.<br>Gangsterzy biją się bez broni.`;const k=SHOP[sel].k,have=S.eq[k]||0,pe=people();return `${SHOP[sel].n}: <b>${have}/${pe}</b><br>Każda osoba (Ty + ${S.gang.n} gang) może mieć po jednym z każdego: torbę, aktówkę i Fiata.<br>${have<pe?'Możesz dokupić kolejną sztukę.':'Komplet dla tylu osób — zatrudnij gangstera, by mieć więcej.'}`;};
+ const sideNote=()=>{if(cat!='c')return '';const k=SHOP[sel].k;return `${SHOP[sel].n}: <b>${S.eq[k]||0}/${people()}</b>`;};
  const slotLine=()=>`<p class="shslot" style="font-size:13px;margin:6px 0 0">${sideNote()}</p>`;
  const tab=c=>`<button class="b shtab ${c==cat?'act':''}" data-t="${c}" style="flex:1;min-height:28px">${c=='c'?'Pojemność':'Broń'}</button>`;
- await openDlg({title:'Sklep internetowy',w:480,html:`<div style="display:flex;gap:5px;margin-bottom:6px">${tab('c')}${tab('g')}</div><div class="shop"><div class="box lst" style="height:210px"><table><thead><tr><th>Nazwa</th><th class="n">Masz</th><th class="n">Cena</th></tr></thead><tbody class="sh">${rows()}</tbody></table></div><div class="shright"><p style="margin:0 0 8px">Kasa:<br><b class="shc" style="font-size:18px">${S.cash}</b></p>${slotLine()}<p style="font-size:12px;color:#555;margin-top:8px">„i" przy nazwie = opis (dotknij / najedź).</p></div></div>`,buttons:[['buy','Kupuj'],['ok','Powrót']],keep:['buy'],
+ await openDlg({title:'Sklep internetowy',w:480,html:`<div style="display:flex;gap:5px;margin-bottom:6px">${tab('c')}${tab('g')}</div><div class="shop"><div class="box lst" style="height:210px"><table><thead><tr><th>Nazwa</th><th class="n">Masz</th><th class="n">Cena</th></tr></thead><tbody class="sh">${rows()}</tbody></table></div><div class="shright"><p style="margin:0 0 8px">Kasa:<br><b class="shc" style="font-size:18px">${S.cash}</b></p>${slotLine()}</div></div>`,buttons:[['buy','Kupuj'],['ok','Powrót']],keep:['buy'],
   onOpen:ov=>{
    let tip=null;
    const hideTip=()=>{if(tip){tip.remove();tip=null}};
